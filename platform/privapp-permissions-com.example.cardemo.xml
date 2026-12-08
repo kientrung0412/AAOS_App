@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allowlist cho quyền "privileged" của app nằm trong /system/priv-app (hoặc /product/priv-app).
+  Đặt file vào /system/etc/permissions/ (hoặc /product/etc/permissions/).
+  Lưu ý: khi ro.control_privapp_permissions=enforce, thiếu allowlist -> máy không boot được.
+  Quyền chỉ có mức "signature" (không có |privileged) thì phải ký bằng platform key, allowlist không giúp được.
+-->
+<permissions>
+    <privapp-permissions package="com.example.cardemo">
+        <permission name="android.car.permission.CONTROL_CAR_CLIMATE" />
+        <permission name="android.car.permission.CONTROL_CAR_DOORS" />
+        <permission name="android.car.permission.CAR_EXTERIOR_LIGHTS" />
+        <permission name="android.car.permission.CONTROL_CAR_EXTERIOR_LIGHTS" />
+    </privapp-permissions>
+</permissions>

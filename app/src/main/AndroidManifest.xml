@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- App dành cho Android Automotive OS -->
+    <uses-feature android:name="android.hardware.type.automotive" android:required="true" />
+    <!-- Những feature AAOS không có -> phải khai báo required=false -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+    <!-- Car App Library chạy trên AAOS cần Template Host -->
+    <uses-feature android:name="android.software.car.templates_host" android:required="false" />
+
+    <!-- Quyền đặc thù của xe – chỉ khai báo quyền thật sự dùng (nguyên tắc least privilege).
+         dangerous            -> xin lúc runtime
+         normal               -> tự cấp khi cài
+         signature|privileged -> chỉ cấp cho app ký platform key hoặc nằm trong /system/priv-app -->
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_LIGHTS" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_EXTERIOR_LIGHTS" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_DOORS" />
+
+    <application
+        android:name=".CarDemoApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CarDemo">
+
+        <!-- Car API do hệ thống AAOS cung cấp -->
+        <uses-library android:name="android.car" android:required="true" />
+
+        <!-- Khai báo app dùng media + template trên xe (AAOS & Android Auto) -->
+        <meta-data
+            android:name="com.android.automotive"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
+
+        <!-- App Compose chính (Bảng điều khiển demo) -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Cam kết với hệ thống: activity tự tuân thủ CarUxRestrictions,
+                 nên được phép hiển thị khi xe đang chạy. Không khai báo -> bị
+                 ActivityBlockingActivity che lại khi xe chạy. -->
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity>
+
+        <!-- Activity mở trên màn hình hành khách / màn hình sau -->
+        <activity
+            android:name=".feature.passenger.PassengerActivity"
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|density"
+            android:exported="false"
+            android:label="@string/passenger_label"
+            android:resizeableActivity="true">
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity>
+
+        <!-- Media: hệ thống Media Center của AAOS / Android Auto bind tới service này -->
+        <service
+            android:name=".media.DemoMediaService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Car App Library: app sạc xe điện dùng template -->
+        <service
+            android:name=".carapp.ChargingCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.CHARGING" />
+            </intent-filter>
+        </service>
+
+        <!-- Trên AAOS, CarAppActivity (từ app-automotive) là cửa sổ hiển thị template -->
+        <activity
+            android:name="androidx.car.app.activity.CarAppActivity"
+            android:exported="true"
+            android:label="@string/carapp_label"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.carapp"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Car Demo</string>
+    <string name="passenger_label">Car Demo – Hành khách</string>
+    <string name="carapp_label">EV Charging (Template)</string>
+</resources>

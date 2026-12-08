@@ -1,0 +1,19 @@
+// Đưa APK (đã build bằng Gradle) vào image hệ thống khi build AOSP/AAOS.
+// Chép thư mục này vào cây nguồn, ví dụ: packages/apps/CarDemo/, rồi thêm
+//   PRODUCT_PACKAGES += CarDemo
+// vào file .mk của product.
+android_app_import {
+    name: "CarDemo",
+    apk: "CarDemo.apk",            // copy từ app/build/outputs/apk/...
+    certificate: "platform",       // hệ thống build ký lại bằng platform key của product
+    privileged: true,              // -> /system/priv-app/CarDemo/
+    dex_preopt: { enabled: false },
+    required: ["privapp_allowlist_com.example.cardemo"],
+}
+
+prebuilt_etc {
+    name: "privapp_allowlist_com.example.cardemo",
+    src: "privapp-permissions-com.example.cardemo.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+}

@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+platform/*.keystore
+platform/*.pk8
+platform/*.pem
+platform/*.p12
